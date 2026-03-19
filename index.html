@@ -1,27 +1,485 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Coaster Interactive Visualization</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why Your AI Transformation Failed?</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+  font-family: 'Georgia', serif;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 24px;
+}
+.card {
+  background: white; border-radius: 24px;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.10);
+  padding: 36px 36px 24px; max-width: 960px; width: 100%;
+}
+.header { text-align: center; margin-bottom: 18px; }
+h1 { font-size: 1.45rem; color: #111827; font-weight: 700; letter-spacing: -0.4px; }
+.subtitle { color: #6b7280; font-size: 0.88rem; margin-top: 5px; }
+#coasterSvg { width: 100%; height: auto; display: block; }
+.btn-row { display: flex; justify-content: center; margin-top: 16px; }
+.ride-btn {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: white; border: none; padding: 12px 36px; border-radius: 24px;
+  font-size: 1rem; font-family: Georgia, serif; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(37,99,235,0.28);
+  transition: background 0.3s, box-shadow 0.3s, transform 0.15s;
+  min-width: 210px;
+}
+.ride-btn:hover:not(:disabled):not(.push-mode) {
+  transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,0.38);
+}
+.ride-btn:disabled:not(.push-mode) { opacity: 0.55; cursor: default; transform: none; }
+@keyframes pulseRed {
+  0%,100% { box-shadow: 0 4px 20px rgba(220,38,38,0.45); transform: scale(1); }
+  50%      { box-shadow: 0 6px 36px rgba(220,38,38,0.80); transform: scale(1.04); }
+}
+.ride-btn.push-mode {
+  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  animation: pulseRed 0.75s ease-in-out infinite;
+  cursor: pointer;
+}
+#instruction {
+  text-align: center; margin-top: 9px; font-size: 0.82rem;
+  color: #9ca3af; min-height: 20px; transition: color 0.3s;
+}
+#instruction.urgent { color: #dc2626; font-weight: bold; }
+.legend {
+  display: flex; justify-content: center; gap: 28px;
+  margin-top: 14px; font-size: 0.78rem; color: #6b7280;
+}
+.legend-item { display: flex; align-items: center; gap: 7px; }
+.legend-dot  { width: 10px; height: 10px; border-radius: 50%; }
+</style>
 </head>
 <body>
-    <header>
-        <h1>Welcome to the AI Coaster</h1>
-        <p>Explore the interactive visualization of AI concepts.</p>
-    </header>
-    <main>
-        <section>
-            <h2>Interactive Features</h2>
-            <div id="visualization-container">
-                <!-- Visualization will be rendered here -->
-            </div>
-        </section>
-    </main>
-    <footer>
-        <p>Created by jingwho | <a href="#">Contact</a></p>
-    </footer>
-    <script src="script.js"></script>
+<div class="card">
+  <div class="header">
+    <h1>Why Your AI Transformation Failed?</h1>
+    <p class="subtitle">The rate-determining step is always human — AI just moves where the bottleneck lives</p>
+  </div>
+
+  <svg id="coasterSvg" viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f0f9ff"/><stop offset="100%" stop-color="#ffffff"/>
+      </linearGradient>
+      <linearGradient id="aiFill" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#bfdbfe" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#bfdbfe" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="humanFill" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fecaca" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#fecaca" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="cardShadow">
+        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.11"/>
+      </filter>
+    </defs>
+
+    <rect width="900" height="500" fill="url(#bgGrad)"/>
+
+    <!-- Phase zones -->
+    <rect x="60"  y="55" width="100" height="370" fill="#f1f5f9" opacity="0.7"  rx="3"/>
+    <rect x="160" y="55" width="295" height="370" fill="#eff6ff" opacity="0.65" rx="3"/>
+    <rect x="455" y="55" width="325" height="370" fill="#fff1f2" opacity="0.65" rx="3"/>
+    <rect x="780" y="55" width="82"  height="370" fill="#f0fdf4" opacity="0.65" rx="3"/>
+
+    <!-- Grid -->
+    <g stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4,4">
+      <line x1="60" y1="135" x2="862" y2="135"/>
+      <line x1="60" y1="215" x2="862" y2="215"/>
+      <line x1="60" y1="295" x2="862" y2="295"/>
+      <line x1="60" y1="375" x2="862" y2="375"/>
+    </g>
+
+    <!-- Axes -->
+    <line x1="60" y1="430" x2="865" y2="430" stroke="#cbd5e1" stroke-width="1.8"/>
+    <line x1="60" y1="52"  x2="60"  y2="430" stroke="#cbd5e1" stroke-width="1.8"/>
+    <text x="22" y="242" transform="rotate(-90 22 242)" text-anchor="middle"
+          font-size="12" fill="#94a3b8" font-family="Georgia,serif">Effort Required</text>
+    <text x="462" y="490" text-anchor="middle"
+          font-size="12" fill="#94a3b8" font-family="Georgia,serif">Organizational Task Flow →</text>
+
+    <!-- Phase dividers -->
+    <line x1="160" y1="55" x2="160" y2="430" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,4"/>
+    <line x1="455" y1="55" x2="455" y2="430" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,4"/>
+    <line x1="780" y1="55" x2="780" y2="430" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,4"/>
+
+    <!-- Phase labels -->
+    <text x="110"  y="452" text-anchor="middle" font-size="10"   fill="#94a3b8" font-family="Georgia,serif">Initial Stage</text>
+    <text x="307"  y="452" text-anchor="middle" font-size="11.5" fill="#3b82f6" font-family="Georgia,serif">AI Accelerated Tasks →</text>
+    <text x="617"  y="452" text-anchor="middle" font-size="11.5" fill="#ef4444" font-family="Georgia,serif">Human Decision Bottleneck →</text>
+    <text x="821"  y="452" text-anchor="middle" font-size="10"   fill="#6b7280" font-family="Georgia,serif">Done</text>
+
+    <!-- Support beams -->
+    <g stroke="#dbeafe" stroke-width="1.5" opacity="0.55">
+      <line x1="130" y1="387" x2="130" y2="430"/>
+      <line x1="190" y1="258" x2="190" y2="430"/>
+      <line x1="218" y1="230" x2="218" y2="430"/>
+      <line x1="255" y1="298" x2="255" y2="430"/>
+      <line x1="305" y1="372" x2="305" y2="430"/>
+      <line x1="380" y1="413" x2="380" y2="430"/>
+      <line x1="455" y1="380" x2="455" y2="430"/>
+      <line x1="525" y1="192" x2="525" y2="430"/>
+      <line x1="562" y1="115" x2="562" y2="430"/>
+      <line x1="592" y1="78"  x2="592" y2="430"/>
+      <line x1="625" y1="112" x2="625" y2="430"/>
+      <line x1="670" y1="205" x2="670" y2="430"/>
+      <line x1="728" y1="343" x2="728" y2="430"/>
+      <line x1="790" y1="415" x2="790" y2="430"/>
+    </g>
+
+    <!-- Area fills -->
+    <path d="M 160,430 C 175,428 185,405 192,388 C 200,368 208,292 218,262
+             C 228,238 238,232 250,242 C 265,255 282,310 305,374
+             C 322,398 348,415 378,416 C 408,417 432,404 455,380 L 455,430 Z"
+          fill="url(#aiFill)"/>
+    <path d="M 455,380 C 476,348 502,262 527,192 C 548,133 568,92 592,80
+             C 614,70 632,86 654,118 C 678,160 703,262 728,345
+             C 752,400 778,416 820,421 L 860,422 L 860,430 L 455,430 Z"
+          fill="url(#humanFill)"/>
+
+    <!-- Track (single line) -->
+    <path id="trackPath"
+          d="M 60,422 C 88,420 108,414 135,387 C 155,364 168,282 190,255
+             C 204,237 214,227 228,235 C 248,248 272,306 302,369
+             C 322,393 348,412 378,413 C 408,414 432,402 455,378
+             C 478,344 503,257 527,187 C 548,128 568,87 592,77
+             C 614,67 632,83 654,115 C 678,157 703,259 728,342
+             C 752,397 778,414 820,418 C 840,419 852,420 862,420"
+          fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- ── Annotation: AI Efficiency Barrier ── -->
+    <g id="annoAI" style="opacity:0;transition:opacity 0.5s;">
+      <line x1="218" y1="224" x2="185" y2="188" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <rect x="42" y="105" width="188" height="82" rx="9"
+            fill="white" stroke="#bfdbfe" stroke-width="1.5" filter="url(#cardShadow)"/>
+      <rect x="42" y="114" width="4" height="64" rx="2" fill="#2563eb"/>
+      <text x="56" y="129" font-size="12.5" fill="#1d4ed8" font-weight="bold" font-family="Georgia,serif">AI Efficiency Barrier</text>
+      <text x="56" y="148" font-size="10.5" fill="#64748b" font-family="Georgia,serif">Learning curve, setup, prompting</text>
+      <text x="56" y="166" font-size="10.5" fill="#2563eb" font-family="Georgia,serif">AI blasts through this ⚡</text>
+    </g>
+
+    <!-- ── Annotation: Rate-Determining Step ──
+         Card y=105, height=158 → bottom y=263. All 4 obstacle rows fit cleanly. -->
+  <g id="annoHuman" style="opacity:0;transition:opacity 0.5s;">
+</g>
+
+    <!-- Dynamic layers -->
+    <g id="speedLines" style="opacity:0;"></g>
+    <g id="pushers"    style="opacity:0;"></g>
+    <g id="pushFlash"  style="opacity:0;transition:opacity 0.3s;"></g>
+
+    <!-- Roller Coaster Car -->
+    <g id="cart" transform="translate(60,422)">
+      <ellipse cx="1" cy="4" rx="19" ry="3.5" fill="black" opacity="0.08"/>
+      <rect x="-18" y="-24" width="36" height="20" rx="5" fill="#1e3a5f"/>
+      <rect x="-14" y="-36" width="28" height="14" rx="4" fill="#1d4ed8"/>
+      <path d="M 18,-22 L 25,-17 L 18,-12" fill="#2563eb"/>
+      <rect x="-18" y="-20" width="4" height="14" rx="2" fill="#172a4a"/>
+      <rect x="-10" y="-33" width="7" height="7" rx="1.5" fill="#93c5fd" opacity="0.9"/>
+      <rect x="2"   y="-33" width="7" height="7" rx="1.5" fill="#93c5fd" opacity="0.9"/>
+      <line x1="-18" y1="-4" x2="18" y2="-4" stroke="#172a4a" stroke-width="1"/>
+      <circle cx="-11" cy="-4" r="7"   fill="#1f2937"/>
+      <circle cx="-11" cy="-4" r="4"   fill="#374151"/>
+      <circle cx="-11" cy="-4" r="1.5" fill="#93c5fd"/>
+      <circle cx="11"  cy="-4" r="7"   fill="#1f2937"/>
+      <circle cx="11"  cy="-4" r="4"   fill="#374151"/>
+      <circle cx="11"  cy="-4" r="1.5" fill="#93c5fd"/>
+    </g>
+  </svg>
+
+  <div class="btn-row">
+    <button class="ride-btn" id="playBtn" onclick="startAnimation()">🎢 Ride the Coaster</button>
+  </div>
+  <p id="instruction">Click the button to start</p>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div><span>AI Accelerated Phase</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div><span>Human Bottleneck Phase</span></div>
+  </div>
+</div>
+
+<script>
+// ── Path (matches #trackPath exactly) ────────────────────────────────────────
+const PATH = "M 60,422 C 88,420 108,414 135,387 C 155,364 168,282 190,255 C 204,237 214,227 228,235 C 248,248 272,306 302,369 C 322,393 348,412 378,413 C 408,414 432,402 455,378 C 478,344 503,257 527,187 C 548,128 568,87 592,77 C 614,67 632,83 654,115 C 678,157 703,259 728,342 C 752,397 778,414 820,418 C 840,419 852,420 862,420";
+
+const NS = "http://www.w3.org/2000/svg";
+const tp = document.createElementNS(NS, "path");
+tp.setAttribute("d", PATH);
+const TL = tp.getTotalLength();
+const N  = 2000;
+const pts = [];
+for (let i = 0; i <= N; i++) {
+  const p = tp.getPointAtLength(i / N * TL);
+  pts.push({ x: p.x, y: p.y });
+}
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+const BASELINE    = 422;
+const PEAK_Y      = 77;
+const T_STOP      = 0.492;   // where cart halts and manual begins
+const T_RESUME    = 0.650;   // past the peak — auto resumes
+const CLICK_BOOST = 0.032;
+const MAX_VEL     = 0.090;
+const FRICTION    = 0.28;    // velocity decays to 28% per second
+
+// ── Flash labels — cycle on each push (5 labels) ──────────────────────────────
+const FLASH_LABELS = [
+  'IMPLICIT KNOWLEDGE',
+  'ENTWINED RELATIONSHIPS',
+  'UNSPOKEN RULES',
+  'REGULATIONS',
+  'POLITICS'
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const S = { IDLE: 0, AUTO_BEFORE: 1, MANUAL: 2, AUTO_AFTER: 3, DONE: 4 };
+let state = S.IDLE;
+let prog  = 0, vel = 0;
+let prevTs = null, rafPending = false;
+let pushCount = 0, flashTimer = null;
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function posAt(t)   { return pts[Math.min(Math.round(t * N), N)]; }
+function angleAt(t) {
+  const a = pts[Math.max(0, Math.round(t * N) - 8)];
+  const b = pts[Math.min(N, Math.round(t * N) + 8)];
+  return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+}
+function setOp(id, v)  { document.getElementById(id).style.opacity = String(v); }
+function setNote(txt, urgent) {
+  const el = document.getElementById('instruction');
+  el.textContent = txt;
+  el.className   = urgent ? 'urgent' : '';
+}
+function setBtn(txt, cls, disabled) {
+  const btn = document.getElementById('playBtn');
+  btn.textContent = txt;
+  btn.className   = 'ride-btn' + (cls ? ' ' + cls : '');
+  btn.disabled    = disabled;
+}
+
+// ── Speed: before manual zone ─────────────────────────────────────────────────
+function spdBefore(t) {
+  if (t < 0.04) return 0.14;
+  if (t < 0.08) return 0.55;
+  if (t < 0.14) return 1.10;
+  if (t < 0.33) return 1.90;   // ⚡ fast AI phase
+  if (t < 0.46) return 1.40;   // valley cruise
+  return 0.70;                  // gentle brake approaching big hill
+}
+
+// ── Speed: after manual zone (natural roll-down) ──────────────────────────────
+function spdAfter(t) {
+  const p      = posAt(t);
+  const height = BASELINE - p.y;
+  const norm   = Math.max(0, Math.min(1, height / (BASELINE - PEAK_Y)));
+  return 0.18 + (1 - norm) * 1.85;
+}
+
+// ── Obstacle card highlighting ────────────────────────────────────────────────
+function highlightObs(idx) {
+  for (let i = 0; i < 4; i++) {
+    const bg   = document.getElementById('obs-bg-' + i);
+    const text = document.getElementById('obs-' + i);
+    if (i === idx) {
+      bg.setAttribute('opacity', '1');
+      text.setAttribute('fill', '#991b1b');
+      text.setAttribute('font-weight', 'bold');
+    } else {
+      bg.setAttribute('opacity', '0');
+      text.setAttribute('fill', '#dc2626');
+      text.removeAttribute('font-weight');
+    }
+  }
+}
+
+function resetObs() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('obs-bg-' + i).setAttribute('opacity', '0');
+    const tx = document.getElementById('obs-' + i);
+    tx.setAttribute('fill', '#dc2626');
+    tx.removeAttribute('font-weight');
+  }
+}
+
+// ── Push flash label (appears near cart) ─────────────────────────────────────
+function showFlash() {
+  const p     = posAt(prog);
+  const label = FLASH_LABELS[pushCount % FLASH_LABELS.length];
+  const el    = document.getElementById('pushFlash');
+  const rx    = p.x;
+  const ry    = p.y - 62;
+  el.innerHTML = `
+    <rect x="${(rx - 95).toFixed(1)}" y="${(ry - 15).toFixed(1)}"
+          width="190" height="30" rx="5" fill="#991b1b"/>
+    <text x="${rx.toFixed(1)}" y="${(ry + 5).toFixed(1)}"
+          text-anchor="middle" font-size="10.5" font-weight="bold"
+          fill="white" font-family="Georgia,serif" letter-spacing="1.5">${label}</text>`;
+  el.style.opacity = '1';
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.style.opacity = '0'; }, 800);
+}
+
+// ── Render one frame ──────────────────────────────────────────────────────────
+function render(t) {
+  const p   = posAt(t);
+  const ang = angleAt(t);
+  const rad = ang * Math.PI / 180;
+
+  document.getElementById('cart')
+    .setAttribute('transform', `translate(${p.x},${p.y}) rotate(${ang})`);
+
+  // Speed streaks — AI fast phase only
+  const fast = (state === S.AUTO_BEFORE && t > 0.09 && t < 0.46);
+  setOp('speedLines', fast ? 1 : 0);
+  if (fast) {
+    let html = '';
+    for (let i = 0; i < 4; i++) {
+      const perp = (i - 1.5) * 7;
+      const ox = -Math.sin(rad) * perp, oy = Math.cos(rad) * perp;
+      const len = 16 + i * 6;
+      const x1 = p.x - Math.cos(rad)*22 + ox,       y1 = p.y - Math.sin(rad)*22 + oy;
+      const x2 = p.x - Math.cos(rad)*(22+len) + ox, y2 = p.y - Math.sin(rad)*(22+len) + oy;
+      html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+               stroke="#93c5fd" stroke-width="${(2.4-i*0.35).toFixed(1)}" stroke-linecap="round"
+               opacity="${(0.68-i*0.12).toFixed(2)}"/>`;
+    }
+    document.getElementById('speedLines').innerHTML = html;
+  }
+
+  // Pushers — only during manual mode
+  const isPushing = (state === S.MANUAL);
+  setOp('pushers', isPushing ? 1 : 0);
+  if (isPushing) {
+    const active = vel > 0.005;
+    let html = '';
+    ['#ef4444', '#f97316'].forEach((c, fig) => {
+      const behind = 34 + fig * 20, side = (fig - 0.5) * 16;
+      const cx = p.x - Math.cos(rad)*behind - Math.sin(rad)*side;
+      const cy = p.y - Math.sin(rad)*behind + Math.cos(rad)*side;
+      html += `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${ang.toFixed(1)})">
+        <circle cx="0" cy="-28" r="5.5" fill="${c}"/>
+        <line x1="0" y1="-22" x2="0"  y2="-9"  stroke="${c}" stroke-width="2.2"/>
+        <line x1="0" y1="-18" x2="${active?10:7}"  y2="${active?-8:-15}"  stroke="${c}" stroke-width="2" stroke-linecap="round"/>
+        <line x1="0" y1="-18" x2="${active?-6:-7}" y2="${active?-12:-15}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>
+        <line x1="0" y1="-9"  x2="-4" y2="2" stroke="${c}" stroke-width="2" stroke-linecap="round"/>
+        <line x1="0" y1="-9"  x2="4"  y2="2" stroke="${c}" stroke-width="2" stroke-linecap="round"/>
+      </g>`;
+    });
+    document.getElementById('pushers').innerHTML = html;
+  }
+
+  // Show annotations at the right moments
+  if (t > 0.27) setOp('annoAI',    1);
+  if (t > 0.49) setOp('annoHuman', 1);
+}
+
+// ── Manual mode ───────────────────────────────────────────────────────────────
+function enterManual() {
+  state = S.MANUAL; vel = 0; pushCount = 0;
+  setBtn('👆 PUSH IT!', 'push-mode', false);
+  document.getElementById('playBtn').onclick = doPush;
+  setNote('Keep clicking — push through every human obstacle!', true);
+}
+
+function exitManual() {
+  document.getElementById('playBtn').onclick = null;
+  setBtn('🎢 Rolling…', '', true);
+  setNote('Almost there…', false);
+  setOp('pushFlash', 0);
+  setOp('pushers', 0);
+  resetObs();
+  state = S.AUTO_AFTER;
+  scheduleRaf();
+}
+
+// ── Push handler ──────────────────────────────────────────────────────────────
+function doPush() {
+  if (state !== S.MANUAL) return;
+  vel = Math.min(vel + CLICK_BOOST, MAX_VEL);
+  highlightObs(pushCount % 4);
+  showFlash();
+  pushCount++;
+  scheduleRaf();
+}
+
+// ── Animation loop ────────────────────────────────────────────────────────────
+function scheduleRaf() {
+  if (rafPending) return;
+  rafPending = true;
+  prevTs     = null;
+  requestAnimationFrame(tick);
+}
+
+function tick(ts) {
+  rafPending = false;
+  if (!prevTs) prevTs = ts;
+  const dt = Math.min((ts - prevTs) / 1000, 0.05);
+  prevTs = ts;
+
+  if (state === S.AUTO_BEFORE) {
+    prog += spdBefore(prog) * dt;
+    if (prog >= T_STOP) {
+      prog = T_STOP;
+      render(prog);
+      enterManual();
+      return;
+    }
+    render(prog);
+    rafPending = true;
+    requestAnimationFrame(tick);
+
+  } else if (state === S.MANUAL) {
+    vel  *= Math.pow(FRICTION, dt);
+    prog  = Math.max(T_STOP, prog + vel * dt);
+    render(prog);
+    if (prog >= T_RESUME) { exitManual(); return; }
+    if (vel > 0.002) { rafPending = true; requestAnimationFrame(tick); }
+
+  } else if (state === S.AUTO_AFTER) {
+    prog += spdAfter(prog) * dt;
+    if (prog >= 1) {
+      prog = 1; state = S.DONE;
+      render(1);
+      setBtn('▶ Ride Again', '', false);
+      document.getElementById('playBtn').onclick = startAnimation;
+      setNote('See the difference? The human bottleneck was the culprit all along.', false);
+      return;
+    }
+    render(prog);
+    rafPending = true;
+    requestAnimationFrame(tick);
+  }
+}
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+function startAnimation() {
+  if (state === S.MANUAL) return;
+  state = S.AUTO_BEFORE;
+  prog = 0; vel = 0; pushCount = 0;
+  // Only clear the truly dynamic groups — never wipe annoHuman (it holds the obstacle elements)
+  setOp('annoAI',    0);
+  setOp('annoHuman', 0);
+  ['speedLines','pushers','pushFlash'].forEach(id => {
+    setOp(id, 0);
+    document.getElementById(id).innerHTML = '';
+  });
+  resetObs();
+  setBtn('🎢 Riding…', '', true);
+  document.getElementById('playBtn').onclick = null;
+  setNote('Watch how fast AI handles the first part…', false);
+  scheduleRaf();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+render(0);
+</script>
 </body>
 </html>
